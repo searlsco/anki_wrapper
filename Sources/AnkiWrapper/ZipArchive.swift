@@ -133,10 +133,13 @@ struct ZipArchive {
     return data
   }
 
+  /// `FileHandle` autoreleases what it reads, so without a pool here every
+  /// chunk of an entry would stay in memory until the caller's own drained.
   private static func read(handle: FileHandle, at offset: UInt64, count: Int) -> Data? {
     guard count > 0 else { return Data() }
     guard (try? handle.seek(toOffset: offset)) != nil,
-      let data = try? handle.read(upToCount: count), data.count == count
+      let data = autoreleasepool(invoking: { try? handle.read(upToCount: count) }),
+      data.count == count
     else { return nil }
     return data
   }

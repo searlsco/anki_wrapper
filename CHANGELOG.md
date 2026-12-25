@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Reading a package no longer holds its whole compressed and decompressed
+  collection in memory: each chunk is released once it is written.
+
 ## [0.1.12] - 2026-09-28
 
 ### Fixed

@@ -24,7 +24,11 @@ enum Zstd {
     var lastResult = 0
     var sawInput = false
     var written: Int64 = 0
-    while let chunk = try? input.read(upToCount: ZSTD_DStreamInSize()), !chunk.isEmpty {
+    // `FileHandle` autoreleases what it reads: without a pool per chunk, the
+    // whole file would stay in memory until the caller's own pool drained.
+    while let chunk = autoreleasepool(invoking: {
+      try? input.read(upToCount: ZSTD_DStreamInSize())
+    }), !chunk.isEmpty {
       sawInput = true
       let input = [UInt8](chunk)
       var position = 0
