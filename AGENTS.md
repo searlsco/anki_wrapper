@@ -2,9 +2,7 @@
 
 A public, read-only Swift package that turns Anki `.apkg` and `.colpkg`
 exports into plain values. Repo: `github.com/searlsco/anki_wrapper`.
-Module and product are both `AnkiWrapper`. Its first consumer is
-[Memory Hole](https://github.com/searls/memory_hole), whose
-`docs/ANKI_IMPORT.md` explains why the package exists.
+Module and product are both `AnkiWrapper`.
 
 ## Scope
 
