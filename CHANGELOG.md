@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   collection in memory: each chunk is released once it is written.
 - Text holding a NUL is read whole. It used to end there, which dropped the
   rest of the note's fields.
+- Tags and subdecks that start with a combining mark are split from the one
+  before.
 
 ## [0.1.12] - 2026-09-28
 

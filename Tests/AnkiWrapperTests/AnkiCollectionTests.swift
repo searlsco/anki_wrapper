@@ -291,6 +291,13 @@ import Testing
     #expect(notes.first?.fields == ["nul\0front", "back"])
   }
 
+  @Test func splitsBeforeACombiningMark() throws {
+    let collection = try AnkiCollection(contentsOf: Self.hostile("unusual-text.apkg"))
+
+    #expect(collection.notes.first?.tags == ["plain", "\u{301}accent"])
+    #expect(collection.decks.map(\.path) == [["Zoo", "\u{301}accent"]])
+  }
+
   @Test func ordersFieldsAndTemplatesItself() throws {
     let notetype = try #require(
       try AnkiCollection(contentsOf: Self.hostile("modern-reversed-rows.apkg")).notetypes.first)

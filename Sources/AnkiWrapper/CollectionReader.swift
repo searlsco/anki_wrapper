@@ -74,15 +74,20 @@ enum CollectionReader {
     func deckPath(_ name: String) throws(AnkiPackageError) -> [String] {
       let pieces = Int64(name.utf8.count { $0 == UInt8(ascii: ":") }) + 1
       try charge(Int64(name.utf8.count) + pieces * Self.stringOverhead)
-      return name.components(separatedBy: "::")
+      // By scalar: a combining mark after the separator would hide it from
+      // a split by character.
+      return name.unicodeScalars.split(
+        separator: "::".unicodeScalars, omittingEmptySubsequences: false
+      ).map(String.init)
     }
 
-    /// `text` split at `separator`, charged for every piece before any is
-    /// made.
-    func split(_ text: String, at separator: Character, omittingEmpty: Bool = false)
+    /// `text` split at an ASCII `separator`, charged for every piece before
+    /// any is made. Splits by byte, as Anki does: a combining mark after a
+    /// space would make one character of the two.
+    func split(_ text: String, at separator: Unicode.Scalar, omittingEmpty: Bool = false)
       throws(AnkiPackageError) -> [String]
     {
-      let byte = separator.asciiValue ?? 0
+      let byte = UInt8(ascii: separator)
       let pieces = Int64(text.utf8.count { $0 == byte }) + 1
       try charge(Int64(text.utf8.count) + pieces * Self.stringOverhead)
       // One pass into an array reserved up front: `split` would build a
@@ -90,9 +95,9 @@ enum CollectionReader {
       var result: [String] = []
       result.reserveCapacity(Int(pieces))
       var start = text.startIndex
-      while let end = text[start...].firstIndex(of: separator) {
+      while let end = text.utf8[start...].firstIndex(of: byte) {
         if !(omittingEmpty && start == end) { result.append(String(text[start..<end])) }
-        start = text.index(after: end)
+        start = text.utf8.index(after: end)
       }
       if !(omittingEmpty && start == text.endIndex) { result.append(String(text[start...])) }
       return result
