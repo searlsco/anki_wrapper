@@ -285,6 +285,12 @@ import Testing
     #expect(reviews.first(where: { $0.id == 2000 })?.rating == .hard)
   }
 
+  @Test func keepsTextAfterAnEmbeddedNul() throws {
+    let notes = try AnkiCollection(contentsOf: Self.hostile("unusual-text.apkg")).notes
+
+    #expect(notes.first?.fields == ["nul\0front", "back"])
+  }
+
   @Test func ordersFieldsAndTemplatesItself() throws {
     let notetype = try #require(
       try AnkiCollection(contentsOf: Self.hostile("modern-reversed-rows.apkg")).notetypes.first)

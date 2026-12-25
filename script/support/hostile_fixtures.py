@@ -417,3 +417,28 @@ write(
     "generated-not-null.apkg",
     zip_bytes([("collection.anki2", legacy_collection(generated_not_null))], zipfile.ZIP_DEFLATED),
 )
+
+
+# Text a byte-for-byte reader keeps but a C string or a grapheme split
+# loses: a NUL inside the first of two fields, and a tag and a subdeck that
+# start with a combining accent, right after their separators.
+def unusual_text(db):
+    empty_notes(db)
+    db.execute(
+        "INSERT INTO notes VALUES (1, 'guid', 1, 0, ?, ?)",
+        (" plain \u0301accent ", "nul\0front\x1fback"),
+    )
+
+
+write(
+    "unusual-text.apkg",
+    zip_bytes(
+        [
+            (
+                "collection.anki2",
+                legacy_collection(unusual_text, {"1": {"name": "Zoo::\u0301accent", "dyn": 0}}),
+            )
+        ],
+        zipfile.ZIP_DEFLATED,
+    ),
+)

@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Reading a package no longer holds its whole compressed and decompressed
   collection in memory: each chunk is released once it is written.
+- Text holding a NUL is read whole. It used to end there, which dropped the
+  rest of the note's fields.
 
 ## [0.1.12] - 2026-09-28
 

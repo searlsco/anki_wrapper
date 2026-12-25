@@ -162,8 +162,11 @@ final class SQLiteDatabase {
       sqlite3_column_type(statement, column) == SQLITE_NULL
     }
 
+    /// The whole value by its length, since text can hold a NUL.
     func string(_ column: Int32) -> String {
-      sqlite3_column_text(statement, column).map { String(cString: $0) } ?? ""
+      guard let text = sqlite3_column_text(statement, column) else { return "" }
+      return String(
+        decoding: UnsafeBufferPointer(start: text, count: byteCount(column)), as: UTF8.self)
     }
 
     func data(_ column: Int32) -> Data {
